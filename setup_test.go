@@ -13,6 +13,7 @@ import (
 func TestParseHost(t *testing.T) {
 	for _, tc := range []struct{ host, env, name, project string }{
 		{"drai-test.my-workspace", "drai-test", "my-workspace", ""},
+		{"pais.my-workspace", "pais", "my-workspace", ""},
 		{"pais-dev.shared-ws.team-project", "pais-dev", "shared-ws", "team-project"},
 	} {
 		e, name, project, err := parseHost(tc.host)
@@ -27,9 +28,10 @@ func TestParseHost(t *testing.T) {
 	}
 }
 
-// Each environment replaces only its own block; the user's own settings stay below the blocks.
+// Each environment replaces only its own block, even when its name is a prefix of another's; the user's own settings
+// stay below the blocks.
 func TestWriteBlockKeepsOtherEnvironments(t *testing.T) {
-	test, _ := findEnv("drai-test")
+	prod, _ := findEnv("pais")
 	dev, _ := findEnv("pais-dev")
 	cfg := filepath.Join(t.TempDir(), "config")
 	os.WriteFile(cfg, []byte("Host *\n  ServerAliveCountMax 3\n"), 0o600)
@@ -39,13 +41,13 @@ func TestWriteBlockKeepsOtherEnvironments(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(test, "drai-test.a")
+	write(prod, "pais.a")
 	write(dev, "pais-dev.b")
-	write(test, "drai-test.c")
+	write(prod, "pais.c")
 
 	b, _ := os.ReadFile(cfg)
 	got := string(b)
-	for _, want := range []string{"Host drai-test.c\n", "Host pais-dev.b\n", "Host drai-test.*\n", "Host pais-dev.*\n",
+	for _, want := range []string{"Host pais.c\n", "Host pais-dev.b\n", "Host pais.*\n", "Host pais-dev.*\n",
 		"Host *\n  ServerAliveCountMax 3\n"} {
 		if strings.Count(got, want) != 1 {
 			t.Errorf("want %q once in:\n%s", want, got)
@@ -54,8 +56,8 @@ func TestWriteBlockKeepsOtherEnvironments(t *testing.T) {
 	if strings.Count(got, "  ControlPersist no\n") != 2 {
 		t.Errorf("want ControlPersist no in each block:\n%s", got)
 	}
-	if strings.Contains(got, "drai-test.a") {
-		t.Errorf("old drai-test block left behind:\n%s", got)
+	if strings.Contains(got, "pais.a") {
+		t.Errorf("old pais block left behind:\n%s", got)
 	}
 }
 

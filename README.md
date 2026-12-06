@@ -9,14 +9,15 @@ Works only with Workspaces whose template has an SSH Connect URL:
 | Environment (`--env`, host prefix) | Run:ai tenant | Template |
 |---|---|---|
 | `drai-test` | drai-test, ai-gpu-test | `exp-ws-ssh-shell` in project `exp-ws-ssh` |
-| `pais-dev` (default) | auckland, the PAIS dev environment (VPN only) | `ubuntu-workspace` |
+| `pais` (default) | auckland, PAIS (VPN only) | `ubuntu-workspace` |
+| `pais-dev` | auckland, the PAIS dev environment (VPN only) | `ubuntu-workspace` |
 
 Run:ai copies the template into a Workspace when it is created, so a template change (such as a new SSH Connect URL)
 reaches only Workspaces created after it. Stopping and starting a Workspace keeps its old spec: make a new one.
 
 ```
-ssh pais-dev.my-workspace
-  -> ProxyCommand: pais-ssh proxy pais-dev.my-workspace
+ssh pais.my-workspace
+  -> ProxyCommand: pais-ssh proxy pais.my-workspace
        sign-in token (refreshed from the stored sign-in)
        Run:ai API: find the Workspace's SSH URL; resume it if stopped
        WebSocket to the SSH URL, Authorization: Bearer <token>
@@ -78,11 +79,11 @@ Linux, macOS and Windows against archives built from the commit.
 ## Use
 
 ```sh
-pais-ssh setup                   # pais-dev: sign in (browser), make ~/.ssh/pais-ssh_ed25519, write its ~/.ssh/config block
-ssh pais-dev.<workspace>
+pais-ssh setup                   # pais: sign in (browser), make ~/.ssh/pais-ssh_ed25519, write its ~/.ssh/config block
+ssh pais.<workspace>
 pais-ssh list                    # your Workspaces with SSH there
-pais-ssh setup --env drai-test   # the same for drai-test
-ssh drai-test.<workspace>
+pais-ssh setup --env pais-dev    # the same for pais-dev
+ssh pais-dev.<workspace>
 ```
 
 - Each environment has its own sign-in and its own block in `~/.ssh/config`; the key is shared.
