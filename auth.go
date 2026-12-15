@@ -18,11 +18,11 @@ import (
 	"golang.org/x/oauth2"
 )
 
-// oauthConfig uses Run:ai's own public Keycloak client, the one kubelogin uses, so the ID token it gives is accepted
-// by both the Run:ai API and the Workspace's oauth2-proxy sidecar.
+// oauthConfig uses the environment's public Keycloak client. Its ID token carries the claims Run:ai's own clients add
+// (audience runai, tenant_id, email, uid, gid), so both the Run:ai API and the Workspace's oauth2-proxy sidecar accept it.
 func (e env) oauthConfig() *oauth2.Config {
 	return &oauth2.Config{
-		ClientID: clientID,
+		ClientID: e.clientID,
 		Endpoint: oauth2.Endpoint{
 			AuthURL:   e.issuer + "/protocol/openid-connect/auth",
 			TokenURL:  e.issuer + "/protocol/openid-connect/token",
@@ -32,8 +32,8 @@ func (e env) oauthConfig() *oauth2.Config {
 	}
 }
 
-// loginPorts are kubelogin's, so the same `ssh -L` forward serves both. Keycloak accepts http://localhost on any
-// port for this client, but not http://127.0.0.1.
+// loginPorts are kubelogin's, so the same `ssh -L` forward serves both. The redirect is http://localhost:<port>, not
+// http://127.0.0.1, which the clients do not allow.
 var loginPorts = []string{"8000", "18000"}
 
 type session struct {

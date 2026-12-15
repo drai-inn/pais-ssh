@@ -15,33 +15,34 @@ import (
 // env is one Run:ai tenant. Its name is also the ssh host prefix, <name>.<workspace>, so several environments can
 // share one ~/.ssh/config.
 type env struct {
-	name    string
-	issuer  string // the tenant's realm in Run:ai's Keycloak
-	apiBase string // the tenant's Run:ai API
+	name     string
+	issuer   string // the tenant's realm in Run:ai's Keycloak
+	clientID string // a public client in that realm that allows http://localhost:8000 and :18000 as redirects
+	apiBase  string // the tenant's Run:ai API
 }
 
 var envs = []env{
 	{
-		name:    "drai-test",
-		issuer:  "https://runai-mt.test.drai.auckland.ac.nz/auth/realms/drai-test",
-		apiBase: "https://drai-test.runai-mt.test.drai.auckland.ac.nz",
+		name:     "drai-test",
+		issuer:   "https://runai-mt.test.drai.auckland.ac.nz/auth/realms/drai-test",
+		clientID: "runai-cli",
+		apiBase:  "https://drai-test.runai-mt.test.drai.auckland.ac.nz",
 	},
 	{
 		// PAIS, tenant auckland (VPN only).
-		name:    "pais",
-		issuer:  "https://runai.pais.auckland.ac.nz/auth/realms/auckland",
-		apiBase: "https://auckland.runai.pais.auckland.ac.nz",
+		name:     "pais",
+		issuer:   "https://runai.pais.auckland.ac.nz/auth/realms/auckland",
+		clientID: "pais-ssh",
+		apiBase:  "https://auckland.runai.pais.auckland.ac.nz",
 	},
 	{
 		// The PAIS dev environment, tenant auckland (VPN only).
-		name:    "pais-dev",
-		issuer:  "https://runai.dev.pais.auckland.ac.nz/auth/realms/auckland",
-		apiBase: "https://auckland.runai.dev.pais.auckland.ac.nz",
+		name:     "pais-dev",
+		issuer:   "https://runai.dev.pais.auckland.ac.nz/auth/realms/auckland",
+		clientID: "pais-ssh",
+		apiBase:  "https://auckland.runai.dev.pais.auckland.ac.nz",
 	},
 }
-
-// clientID is Run:ai's public CLI client, present in every tenant realm.
-const clientID = "runai-cli"
 
 const defaultEnv = "pais"
 

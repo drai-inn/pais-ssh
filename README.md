@@ -112,9 +112,10 @@ The template's job, not pais-ssh's:
 
 ## How it decides
 
-- Sign-in: authorisation code flow with PKCE against the tenant's realm in Run:ai's Keycloak, with Run:ai's public
-  client `runai-cli` (the one kubelogin uses). Its ID token is accepted by the Run:ai API and by the sidecar. Keycloak
-  allows `http://localhost:<any port>` as the redirect for this client, not `http://127.0.0.1`.
+- Sign-in: authorisation code flow with PKCE against the tenant's realm in Run:ai's Keycloak, with a public client
+  (`pais-ssh` on `pais` and `pais-dev`, Run:ai's `runai-cli` on `drai-test`) whose ID token carries the claims Run:ai's
+  own clients add, so the Run:ai API and the sidecar accept it. The redirect is `http://localhost:8000` (or `18000`),
+  not `http://127.0.0.1`.
 - Login name: `setup` asks one of your running Workspaces (`<SSH URL>/user`), because sshd accepts only that name and
   the token may not carry it (on pais-dev its only name is the email). With no running Workspace, or one whose
   template doesn't serve it, the token's `preferred_username` without the domain.
